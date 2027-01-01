@@ -13,7 +13,6 @@ copsy() {
     local -a launch_cmds=()
     local -a open_cmds=()
     local -a setup_dirs=()
-    local -a herdr_launches=()
     while IFS= read -r line; do
         if [[ "$line" == {{CD_MARKER}}* ]]; then
             cd_target="${line#{{CD_MARKER}}}"
@@ -21,8 +20,6 @@ copsy() {
             launch_cmds+=("${line#{{LAUNCH_MARKER}}}")
         elif [[ "$line" == {{OPEN_MARKER}}* ]]; then
             open_cmds+=("${line#{{OPEN_MARKER}}}")
-        elif [[ "$line" == {{HERDR_LAUNCH_MARKER}}* ]]; then
-            herdr_launches+=("${line#{{HERDR_LAUNCH_MARKER}}}")
         elif [[ "$line" == {{SETUP_MARKER}}* ]]; then
             setup_dirs+=("${line#{{SETUP_MARKER}}}")
         else
@@ -39,13 +36,6 @@ copsy() {
 
     if [[ -n "$cd_target" ]]; then
         cd "$cd_target" || return 1
-    fi
-
-    # Defer Herdr launches until setup succeeds; keep the JSON out of eval.
-    if (( ${#herdr_launches[@]} )); then
-        for request in "${herdr_launches[@]}"; do
-            command copsy herdr-launch "$request" || return $?
-        done
     fi
 
     # LAUNCH: case-dispatched for known tools (no eval for security)

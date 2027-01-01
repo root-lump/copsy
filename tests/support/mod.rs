@@ -48,11 +48,6 @@ impl Repository {
             .env("HOME", &self.home)
             .env("USERPROFILE", &self.home)
             .env("XDG_CONFIG_HOME", &self.config)
-            .env_remove("HERDR_CONFIG_PATH")
-            .env_remove("HERDR_ENV")
-            .env_remove("HERDR_WORKSPACE_ID")
-            .env_remove("HERDR_PANE_ID")
-            .env_remove("HERDR_API_SOCKET")
             .env("GIT_CONFIG_GLOBAL", self.root.join("no-global-config"))
             .env("GIT_CONFIG_NOSYSTEM", "1");
         command

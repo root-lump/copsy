@@ -6,7 +6,7 @@ use crate::spinner;
 use crate::theme;
 use anyhow::Result;
 
-pub fn run(target: Option<&str>, options: &TransitionOptions, herdr: bool) -> Result<()> {
+pub fn run(target: Option<&str>, options: &TransitionOptions) -> Result<()> {
     let branch = match target {
         Some(t) => git::fetch_pr(t)?,
         None => match select_pr_interactive()? {
@@ -15,7 +15,7 @@ pub fn run(target: Option<&str>, options: &TransitionOptions, herdr: bool) -> Re
         },
     };
 
-    add::run(&branch, CreationKind::Pr, None, options, herdr)
+    add::run(&branch, CreationKind::Pr, None, options)
 }
 
 fn select_pr_interactive() -> Result<Option<String>> {

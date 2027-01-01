@@ -39,12 +39,11 @@ _copsy() {
     local -a args
 
     args=(
-        '--herdr[Keep the caller in place and launch tools in Herdr child tabs]'
-        '(-c --claude)'{-c,--claude}'[Launch Claude Code (in a child workspace tab with --herdr)]'
-        '(-x --codex)'{-x,--codex}'[Launch Codex (in a child workspace tab with --herdr)]'
-        '--code[Open VS Code (from a child workspace tab with --herdr)]'
-        '--cursor[Open Cursor (from a child workspace tab with --herdr)]'
-        '--open=[Run a custom command (in a child workspace tab with --herdr)]:command:'
+        '(-c --claude)'{-c,--claude}'[Launch Claude Code]'
+        '(-x --codex)'{-x,--codex}'[Launch Codex]'
+        '--code[Open VS Code]'
+        '--cursor[Open Cursor]'
+        '--open=[Run a custom command]:command:'
         '(--no-carry)--carry[Carry uncommitted changes to the target worktree]'
         '(--carry)--no-carry[Do not carry uncommitted changes (overrides config)]'
         '(--no-setup)--setup[Run repository setup for the target worktree]'
@@ -79,15 +78,13 @@ _copsy() {
             _describe 'subcommand' subcmds && ret=0
             ;;
         args)
-            local -a herdr_flags
-            herdr_flags=('--herdr[Keep the caller in place and launch tools in Herdr child tabs]')
             local -a launch_flags
             launch_flags=(
-                '(-c --claude)'{-c,--claude}'[Launch Claude Code (in a child workspace tab with --herdr)]'
-                '(-x --codex)'{-x,--codex}'[Launch Codex (in a child workspace tab with --herdr)]'
-                '--code[Open VS Code (from a child workspace tab with --herdr)]'
-                '--cursor[Open Cursor (from a child workspace tab with --herdr)]'
-                '--open=[Run a custom command (in a child workspace tab with --herdr)]:command:'
+                '(-c --claude)'{-c,--claude}'[Launch Claude Code]'
+                '(-x --codex)'{-x,--codex}'[Launch Codex]'
+                '--code[Open VS Code]'
+                '--cursor[Open Cursor]'
+                '--open=[Run a custom command]:command:'
             )
             local -a carry_flags
             carry_flags=(
@@ -119,34 +116,28 @@ _copsy() {
             done
             case "$subcommand" in
                 new)
-                    _arguments -s -S $herdr_flags $launch_flags $carry_flags $setup_flags '--from=[Base branch to create from (default\: current HEAD)]:branch:_copsy_branches' '1:branch:_copsy_branches' && ret=0
+                    _arguments -s -S $launch_flags $carry_flags $setup_flags '--from=[Base branch to create from (default\: current HEAD)]:branch:_copsy_branches' '1:branch:_copsy_branches' && ret=0
                     ;;
                 add)
-                    _arguments -s -S $herdr_flags $launch_flags $carry_flags $setup_flags '1:branch:_copsy_branches' && ret=0
+                    _arguments -s -S $launch_flags $carry_flags $setup_flags '1:branch:_copsy_branches' && ret=0
                     ;;
                 switch|sw)
-                    _arguments -s -S $herdr_flags $launch_flags $carry_flags $setup_flags '1:worktree:_copsy_worktrees' && ret=0
-                    ;;
-                list|ls|status)
-                    _arguments -s -S $herdr_flags && ret=0
+                    _arguments -s -S $launch_flags $carry_flags $setup_flags '1:worktree:_copsy_worktrees' && ret=0
                     ;;
                 close)
-                    _arguments -s -S $herdr_flags '--with-branch[Also delete the local branch]' && ret=0
+                    _arguments -s -S '--with-branch[Also delete the local branch]' && ret=0
                     ;;
                 remove|rm)
-                    _arguments -s -S $herdr_flags '--with-branch[Also delete the local branch]' '--all[Remove all worktrees]' '--force[Discard uncommitted changes and delete unmerged branches]' '1:worktree:_copsy_worktrees' && ret=0
+                    _arguments -s -S '--with-branch[Also delete the local branch]' '--all[Remove all worktrees]' '--force[Discard uncommitted changes and delete unmerged branches]' '1:worktree:_copsy_worktrees' && ret=0
                     ;;
                 pr)
-                    _arguments -s -S $herdr_flags $launch_flags $setup_flags '1:PR number or URL:' && ret=0
+                    _arguments -s -S $launch_flags $setup_flags '1:PR number or URL:' && ret=0
                     ;;
                 init)
-                    _arguments $herdr_flags '1:shell:(zsh bash)' && ret=0
+                    _arguments '1:shell:(zsh bash)' && ret=0
                     ;;
                 config)
-                    _arguments $herdr_flags '1:config command:(repo global)' && ret=0
-                    ;;
-                setup)
-                    _arguments $herdr_flags && ret=0
+                    _arguments '1:config command:(repo global)' && ret=0
                     ;;
             esac
             ;;

@@ -9,9 +9,7 @@ mod worktree;
 pub use carry::{carry_stash, carry_unstash, get_status};
 pub use pr::{fetch_pr, fetch_pr_branch, list_prs};
 pub use remote::{list_branches, list_remote_branches};
-pub use repository::{
-    herdr_repository_name, list_ignored_paths, repo_root, repository_config_path, repository_name,
-};
+pub use repository::{list_ignored_paths, repo_root, repository_config_path, repository_name};
 pub use worktree::{
     add_worktree, delete_local_branch, find_worktree, list_worktrees, main_worktree_path,
     nested_repository_dir, remove_worktree, worktree_dir_name,

@@ -20,7 +20,6 @@ fn shell_function() -> String {
         .replace("{{LAUNCH_MARKER}}", output::LAUNCH_MARKER)
         .replace("{{OPEN_MARKER}}", output::OPEN_MARKER)
         .replace("{{SETUP_MARKER}}", output::SETUP_MARKER)
-        .replace("{{HERDR_LAUNCH_MARKER}}", output::HERDR_LAUNCH_MARKER)
 }
 
 fn zsh_completion() -> &'static str {
@@ -98,7 +97,7 @@ mod tests {
     #[test]
     fn shell_initializes_marker_arrays_for_bash_nounset() {
         let shell = shell_function();
-        for array in ["launch_cmds", "open_cmds", "setup_dirs", "herdr_launches"] {
+        for array in ["launch_cmds", "open_cmds", "setup_dirs"] {
             assert!(shell.contains(&format!("local -a {array}=()")));
             assert!(shell.contains(&format!("if (( ${{#{array}[@]}} )); then")));
         }

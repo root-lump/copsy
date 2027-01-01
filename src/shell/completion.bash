@@ -30,22 +30,17 @@ _copsy_bash() {
 
     if [[ -z "$subcommand" ]]; then
         if [[ "${cur}" == -* ]]; then
-            COMPREPLY=($(compgen -W "--herdr --carry --no-carry --setup --no-setup -c --claude -x --codex --code --cursor --open -V --version" -- "${cur}"))
+            COMPREPLY=($(compgen -W "--carry --no-carry --setup --no-setup -c --claude -x --codex --code --cursor --open -V --version" -- "${cur}"))
         else
             COMPREPLY=($(compgen -W "${subcmds}" -- "${cur}"))
         fi
         return
     fi
 
-    # Global flags remain available even for commands without local flags.
-    if [[ "${cur}" == -* ]]; then
-        COMPREPLY=($(compgen -W "--herdr" -- "${cur}"))
-    fi
-
     case "$subcommand" in
         new)
             if [[ "${cur}" == -* ]]; then
-                COMPREPLY=($(compgen -W "--herdr --carry --no-carry --setup --no-setup --from -c --claude -x --codex --code --cursor --open" -- "${cur}"))
+                COMPREPLY=($(compgen -W "--carry --no-carry --setup --no-setup --from -c --claude -x --codex --code --cursor --open" -- "${cur}"))
             elif [[ "$prev" != "--open" ]]; then
                 local branches
                 branches="$(git branch --format='%(refname:short)' 2>/dev/null)"
@@ -54,7 +49,7 @@ _copsy_bash() {
             ;;
         add)
             if [[ "${cur}" == -* ]]; then
-                COMPREPLY=($(compgen -W "--herdr --carry --no-carry --setup --no-setup -c --claude -x --codex --code --cursor --open" -- "${cur}"))
+                COMPREPLY=($(compgen -W "--carry --no-carry --setup --no-setup -c --claude -x --codex --code --cursor --open" -- "${cur}"))
             elif [[ "$prev" != "--open" ]]; then
                 local branches
                 branches="$(git branch --format='%(refname:short)' 2>/dev/null)"
@@ -63,7 +58,7 @@ _copsy_bash() {
             ;;
         switch|sw)
             if [[ "${cur}" == -* ]]; then
-                COMPREPLY=($(compgen -W "--herdr --carry --no-carry --setup --no-setup -c --claude -x --codex --code --cursor --open" -- "${cur}"))
+                COMPREPLY=($(compgen -W "--carry --no-carry --setup --no-setup -c --claude -x --codex --code --cursor --open" -- "${cur}"))
             elif [[ "$prev" != "--open" ]]; then
                 local worktrees
                 worktrees="$(git worktree list --porcelain 2>/dev/null | grep '^branch ' | sed 's|^branch refs/heads/||')"
@@ -71,11 +66,11 @@ _copsy_bash() {
             fi
             ;;
         close)
-            COMPREPLY=($(compgen -W "--herdr --with-branch" -- "${cur}"))
+            COMPREPLY=($(compgen -W "--with-branch" -- "${cur}"))
             ;;
         remove|rm)
             if [[ "${cur}" == -* ]]; then
-                COMPREPLY=($(compgen -W "--herdr --with-branch --all --force" -- "${cur}"))
+                COMPREPLY=($(compgen -W "--with-branch --all --force" -- "${cur}"))
             else
                 local worktrees
                 worktrees="$(git worktree list --porcelain 2>/dev/null | grep '^branch ' | sed 's|^branch refs/heads/||')"
@@ -89,7 +84,7 @@ _copsy_bash() {
             ;;
         pr)
             if [[ "${cur}" == -* ]]; then
-                COMPREPLY=($(compgen -W "--herdr --setup --no-setup -c --claude -x --codex --code --cursor --open" -- "${cur}"))
+                COMPREPLY=($(compgen -W "--setup --no-setup -c --claude -x --codex --code --cursor --open" -- "${cur}"))
             fi
             ;;
         config)
