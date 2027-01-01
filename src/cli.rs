@@ -1,14 +1,9 @@
 use anyhow::{Result, bail};
 use clap::{Args, Parser, Subcommand};
-use serde::{Deserialize, Serialize};
 
 #[derive(Parser)]
 #[command(name = "copsy", version, about = "Git worktree management CLI")]
 pub struct Cli {
-    /// Keep the caller in place; register Herdr workspaces and launch tools in child tabs
-    #[arg(long, global = true)]
-    pub herdr: bool,
-
     #[command(subcommand)]
     pub command: Option<Command>,
 
@@ -86,9 +81,6 @@ pub enum Command {
         #[command(subcommand)]
         command: ConfigCommand,
     },
-    /// Dispatch deferred launches into a registered Herdr workspace
-    #[command(hide = true)]
-    HerdrLaunch { request: String },
     /// Run repository setup for the current worktree
     Setup {
         /// Execute setup immediately instead of using shell integration
@@ -263,23 +255,23 @@ impl Selection {
 
 #[derive(Args, Clone, Default)]
 struct LaunchFlags {
-    /// Launch Claude Code (in a child workspace tab with --herdr)
+    /// Launch Claude Code
     #[arg(long, short = 'c')]
     claude: bool,
 
-    /// Launch Codex (in a child workspace tab with --herdr)
+    /// Launch Codex
     #[arg(long, short = 'x')]
     codex: bool,
 
-    /// Open VS Code (from a child workspace tab with --herdr)
+    /// Open VS Code
     #[arg(long)]
     code: bool,
 
-    /// Open Cursor (from a child workspace tab with --herdr)
+    /// Open Cursor
     #[arg(long)]
     cursor: bool,
 
-    /// Run a custom command (in a child workspace tab with --herdr)
+    /// Run a custom command
     #[arg(long, value_name = "CMD")]
     open: Option<String>,
 }
@@ -307,19 +299,13 @@ impl LaunchFlags {
     }
 }
 
-#[derive(Clone, Debug, Default, Deserialize, Eq, PartialEq, Serialize)]
+#[derive(Clone, Debug, Default, Eq, PartialEq)]
 pub struct LaunchOptions {
     pub claude: bool,
     pub codex: bool,
     pub code: bool,
     pub cursor: bool,
     pub open: Option<String>,
-}
-
-impl LaunchOptions {
-    pub fn is_empty(&self) -> bool {
-        !self.claude && !self.codex && !self.code && !self.cursor && self.open.is_none()
-    }
 }
 
 #[cfg(test)]
@@ -335,22 +321,14 @@ mod tests {
     }
 
     #[test]
-    fn herdr_is_global_and_opt_in() {
+    fn rejects_removed_herdr_arguments() {
         for arguments in [
             vec!["copsy", "--herdr"],
-            vec!["copsy", "--herdr", "new", "feature"],
             vec!["copsy", "new", "feature", "--herdr"],
-            vec!["copsy", "add", "feature", "--herdr"],
-            vec!["copsy", "pr", "12", "--herdr"],
-            vec!["copsy", "list", "--herdr"],
+            vec!["copsy", "herdr-launch", "{}"],
         ] {
-            assert!(Cli::try_parse_from(arguments).unwrap().herdr);
+            assert!(Cli::try_parse_from(arguments).is_err());
         }
-        assert!(
-            !Cli::try_parse_from(["copsy", "new", "feature"])
-                .unwrap()
-                .herdr
-        );
     }
 
     #[test]

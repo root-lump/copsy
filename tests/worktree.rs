@@ -48,6 +48,45 @@ fn new_reuse_and_switch_preserve_setup_and_launch_marker_order() {
 }
 
 #[test]
+fn unrelated_directories_are_preserved() {
+    let repo = Repository::new();
+    let target = repo.root.join("remote-name-feature");
+    fs::create_dir(&target).unwrap();
+    fs::write(target.join("keep"), "original").unwrap();
+    let output = repo.run(&repo.main, &["new", "feature"]);
+    assert!(!output.status.success());
+    assert!(output.stdout.is_empty());
+    assert_eq!(fs::read_to_string(target.join("keep")).unwrap(), "original");
+}
+
+#[test]
+fn new_names_worktrees_after_origin_in_flat_and_nested_layouts() {
+    let repo = Repository::new();
+    let flat = repo.run(&repo.main, &["new", "Feature/Flat"]);
+    assert_success(&flat);
+    let flat_target = repo.root.join("remote-name-Feature-Flat");
+    assert!(flat_target.join(".git").is_file());
+    assert_eq!(
+        String::from_utf8(flat.stdout).unwrap(),
+        cd_marker(&flat_target)
+    );
+
+    fs::write(
+        repo.main.join(".git/copsy.toml"),
+        "[worktree]\nbase_dir = '~/nested'\nlayout = 'nested'\n",
+    )
+    .unwrap();
+    let nested = repo.run(&repo.main, &["new", "Feature/Nested"]);
+    assert_success(&nested);
+    let nested_target = repo.home.join("nested/remote-name/Feature-Nested");
+    assert!(nested_target.join(".git").is_file());
+    assert_eq!(
+        String::from_utf8(nested.stdout).unwrap(),
+        cd_marker(&nested_target)
+    );
+}
+
+#[test]
 fn carries_untracked_changes_and_keeps_status_output_off_stdout() {
     let repo = Repository::new();
     fs::write(repo.main.join("scratch.txt"), "work in progress").unwrap();

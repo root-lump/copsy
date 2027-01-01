@@ -2,12 +2,11 @@ use crate::cli::TransitionOptions;
 use crate::commands::worktree::{self, SetupContext};
 use crate::config::Config;
 use crate::git;
-use crate::herdr;
 use crate::info;
 use crate::theme;
 use anyhow::{Result, bail};
 
-pub fn run(name: Option<&str>, options: &TransitionOptions, herdr: bool) -> Result<()> {
+pub fn run(name: Option<&str>, options: &TransitionOptions) -> Result<()> {
     let worktrees = git::list_worktrees()?;
     let non_bare: Vec<_> = worktrees.iter().filter(|w| !w.is_bare).collect();
 
@@ -38,11 +37,6 @@ pub fn run(name: Option<&str>, options: &TransitionOptions, herdr: bool) -> Resu
         &config,
         options,
         SetupContext::Existing,
-        !herdr,
         || Ok(()),
-    )?;
-    if herdr {
-        herdr::open_workspace(&git::main_worktree_path()?, &target.path, options.launch());
-    }
-    Ok(())
+    )
 }
