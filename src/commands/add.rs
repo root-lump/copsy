@@ -12,7 +12,7 @@ pub fn run(
     from: Option<&str>,
     options: &TransitionOptions,
 ) -> Result<()> {
-    // Anchor the ordinary layout to the main worktree: using the current
+    // Anchor the worktree layout to the main worktree: using the current
     // directory would nest newly created worktrees under their siblings.
     let main_worktree = git::main_worktree_path()?;
     let config = Config::load()?;
@@ -31,14 +31,13 @@ pub fn run(
             .any(|worktree| worktree.path == worktree_path)
         {
             info!("Worktree already exists at {}", worktree_path.display());
-            worktree::transition(
+            return worktree::transition(
                 &worktree_path,
                 &config,
                 options,
                 SetupContext::Existing,
                 || Ok(()),
-            )?;
-            return Ok(());
+            );
         }
         bail!(
             "Directory {} already exists but is not a worktree",
@@ -74,6 +73,5 @@ pub fn run(
         options,
         SetupContext::Created(kind),
         || git::add_worktree(&worktree_path, branch, kind.creates_branch(), from),
-    )?;
-    Ok(())
+    )
 }

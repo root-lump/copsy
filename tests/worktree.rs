@@ -17,6 +17,11 @@ fn cd_marker(path: &Path) -> String {
     format!("__COPSY_CD__{}\n", path.display())
 }
 
+fn assert_on_branch(worktree: &Path, branch: &str) {
+    let current = git(worktree, &["branch", "--show-current"]);
+    assert_eq!(String::from_utf8(current.stdout).unwrap().trim(), branch);
+}
+
 #[test]
 fn new_reuse_and_switch_preserve_setup_and_launch_marker_order() {
     let repo = Repository::new();
@@ -56,6 +61,9 @@ fn unrelated_directories_are_preserved() {
     let output = repo.run(&repo.main, &["new", "feature"]);
     assert!(!output.status.success());
     assert!(output.stdout.is_empty());
+    assert!(
+        String::from_utf8_lossy(&output.stderr).contains("already exists but is not a worktree")
+    );
     assert_eq!(fs::read_to_string(target.join("keep")).unwrap(), "original");
 }
 
@@ -66,6 +74,7 @@ fn new_names_worktrees_after_origin_in_flat_and_nested_layouts() {
     assert_success(&flat);
     let flat_target = repo.root.join("remote-name-Feature-Flat");
     assert!(flat_target.join(".git").is_file());
+    assert_on_branch(&flat_target, "Feature/Flat");
     assert_eq!(
         String::from_utf8(flat.stdout).unwrap(),
         cd_marker(&flat_target)
@@ -80,6 +89,7 @@ fn new_names_worktrees_after_origin_in_flat_and_nested_layouts() {
     assert_success(&nested);
     let nested_target = repo.home.join("nested/remote-name/Feature-Nested");
     assert!(nested_target.join(".git").is_file());
+    assert_on_branch(&nested_target, "Feature/Nested");
     assert_eq!(
         String::from_utf8(nested.stdout).unwrap(),
         cd_marker(&nested_target)
